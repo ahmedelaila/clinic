@@ -1,0 +1,34 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.footer {
+  background-color: #3d9eff;
+  color: #fff;
+  padding: 25px 5%;
+  width: 100%;
+  border-bottom: 2px solid #222222;
+}
+.footer .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.footer-text {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+#hover:hover{
+  opacity: 0.6;  
+  background-color: #3d9eff;
+}
+.sidebar {
+  width: 270px;
+  height: 150vh;
+  background-color: #3d9eff; 
+}
