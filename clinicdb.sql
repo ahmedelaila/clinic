@@ -6,17 +6,22 @@ SET time_zone = "+00:00";
 CREATE DATABASE IF NOT EXISTS `clinicdb` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE `clinicdb`;
 
+-- تعطيل مؤقت حتى يمكن حذف الجداول وإعادة إنشائها
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `visits`;
+
 -- 1. Table for admin_login
 DROP TABLE IF EXISTS `admin_login`;
 CREATE TABLE `admin_login` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_admin_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `admin_login` (`id`, `username`, `password`) VALUES
-(1, 'admin', 'admin@123');
+(1, 'admin', '$2y$10$PD9fGNl8kl17j.5O1eBLM.7TAOCy0X8/Rx/9C.Res/B/sglfX66Bq');
 
 -- 2. Table for clinic_details
 DROP TABLE IF EXISTS `clinic_details`;
@@ -67,15 +72,17 @@ CREATE TABLE `clinic_doctors` (
   `doctor_image` varchar(255) NOT NULL,
   `bio` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_doctor_email` (`email`),
+  CONSTRAINT `fk_doctor_service` FOREIGN KEY (`service_id`) REFERENCES `clinic_services` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `clinic_doctors` (`id`, `service_id`, `doctor_name`, `email`, `password`, `phone`, `doctor_image`, `bio`) VALUES
-(1, 5, 'Ahmed Elaila', 'ahmed@email.com', '123456', '0599000000', '2.jpg', 'Senior Dental Specialist'),
-(2, 2, 'Michael Brooks', 'michael@email.com', '123456', '0599111111', '2.jpg', 'Consultant Cardiologist with 12 years of experience'),
-(3, 3, 'Sarah Jenkins', 'sarah@email.com', '123456', '0599222222', '2.jpg', 'Ophthalmology & Vision Care Specialist'),
-(4, 4, 'David Miller', 'david@email.com', '123456', '0599333333', '2.jpg', 'ENT & Hearing Disorders Specialist'),
-(5, 5, 'Emily Carter', 'emily@email.com', '123456', '0599444444', '2.jpg', 'Orthodontics & Cosmetic Dentistry Specialist');
+(1, 5, 'Ahmed Elaila', 'ahmed@email.com', '$2y$10$q4C4oYsCcL385ItdgPTCj.chgQf7kqubqSYEGFofMMaLQyuOa0rGK', '0599000000', '2.jpg', 'Senior Dental Specialist'),
+(2, 2, 'Michael Brooks', 'michael@email.com', '$2y$10$t0BlIC1P0Ahh/R0cvQ3C..xtjpdPvhXNtxuLDjNogvRY68fA0ZN.e', '0599111111', '2.jpg', 'Consultant Cardiologist with 12 years of experience'),
+(3, 3, 'Sarah Jenkins', 'sarah@email.com', '$2y$10$PSQYvlVXLwX/KD.kp1eia.9iGTeKDvEZLWDu35td5hqiS3gBQ5Z4y', '0599222222', '2.jpg', 'Ophthalmology & Vision Care Specialist'),
+(4, 4, 'David Miller', 'david@email.com', '$2y$10$3T6Td.ulzxP10BPU0ZiYW.4guMVCp2f64IluUhBeQJFzphESvaD0m', '0599333333', '2.jpg', 'ENT & Hearing Disorders Specialist'),
+(5, 5, 'Emily Carter', 'emily@email.com', '$2y$10$D2wAamgX2h9Tb01HaSQ5K.CBMhmfNZz2vF5DdxuA2v5ihxA2jtgRG', '0599444444', '2.jpg', 'Orthodontics & Cosmetic Dentistry Specialist');
 
 -- 5. Table for doctor_schedules (Working hours for all 5 doctors)
 DROP TABLE IF EXISTS `doctor_schedules`;
@@ -86,7 +93,8 @@ CREATE TABLE `doctor_schedules` (
   `start_time` time NOT NULL,
   `end_time` time NOT NULL,
   `slot_duration` int(11) NOT NULL DEFAULT 20,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_schedule_doctor` FOREIGN KEY (`doctor_id`) REFERENCES `clinic_doctors` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `doctor_schedules` (`id`, `doctor_id`, `day_of_week`, `start_time`, `end_time`, `slot_duration`) VALUES
@@ -150,15 +158,17 @@ CREATE TABLE `clinic_patients` (
   `is_verify` varchar(50) NOT NULL DEFAULT 'verified',
   `password` varchar(255) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_patient_phone` (`Phone`),
+  UNIQUE KEY `uq_patient_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `clinic_patients` (`id`, `full_name`, `Age`, `Phone`, `email`, `gender`, `is_verify`, `password`) VALUES
-(1, 'John Anderson', 34, '0599555555', 'john@email.com', '1', 'verified', '123456'),
-(2, 'Emma Watson', 28, '0599666666', 'emma@email.com', '2', 'verified', '123456'),
-(3, 'Liam Smith', 45, '0599777777', 'liam@email.com', '1', 'verified', '123456'),
-(4, 'Sophia Brown', 22, '0599888888', 'sophia@email.com', '2', 'verified', '123456'),
-(5, 'Noah Wilson', 51, '0599999999', 'noah@email.com', '1', 'verified', '123456');
+(1, 'John Anderson', 34, '0599555555', 'john@email.com', '1', 'verified', '$2y$10$Y7weQG9GzpOJxGyF7jx5g.9q5Bi1X7bZQffCHeq1VjlDr.rlAJt3S'),
+(2, 'Emma Watson', 28, '0599666666', 'emma@email.com', '2', 'verified', '$2y$10$2ii1qWZB90jI.FzsSCaEN.EHbcrz7XKe5jDKpo9bHYdywSAIzWIU2'),
+(3, 'Liam Smith', 45, '0599777777', 'liam@email.com', '1', 'verified', '$2y$10$AtSjHrec9B.bbkNfOr/V4.//xCzj/Bq.FHj9MrA.iMw3A4aa4k.VK'),
+(4, 'Sophia Brown', 22, '0599888888', 'sophia@email.com', '2', 'verified', '$2y$10$6RuG6CXYGErDptQFj8wsw./Ub3WJaYfdu9avYJNYsmQboQPRix7c2'),
+(5, 'Noah Wilson', 51, '0599999999', 'noah@email.com', '1', 'verified', '$2y$10$e9AZ8HgZzKni/unvgxIwt.D0FUEHIIL1kx37U9uz8vB5NQdnxe0/m');
 
 -- 8. Table for clinic_appointments (6 Sample Appointments: Approved with Rx, Pending, Reject)
 DROP TABLE IF EXISTS `clinic_appointments`;
@@ -169,20 +179,37 @@ CREATE TABLE `clinic_appointments` (
   `appointment_date` date NOT NULL,
   `appointment_time` time DEFAULT NULL,
   `description` text NOT NULL,
-  `diagnosis` text DEFAULT NULL,
-  `prescription` text DEFAULT NULL,
   `status` varchar(50) NOT NULL DEFAULT 'pending',
   `created_by` varchar(50) NOT NULL DEFAULT 'patient',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_appointment_patient` FOREIGN KEY (`patient_id`) REFERENCES `clinic_patients` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_appointment_doctor` FOREIGN KEY (`doctor_id`) REFERENCES `clinic_doctors` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO `clinic_appointments` (`id`, `patient_id`, `doctor_id`, `appointment_date`, `appointment_time`, `description`, `diagnosis`, `prescription`, `status`, `created_by`) VALUES
-(1, 1, 1, '2026-12-19', '09:20:00', 'Severe toothache in lower left molar and sensitivity to cold drinks.', 'Acute Pulpitis - Lower Left First Molar', '1. Amoxicillin 500mg - 1 capsule every 8 hours for 5 days.\n2. Ibuprofen 400mg - 1 tablet after meals when needed for pain.\n3. Follow-up visit for root canal treatment.', 'approved', 'patient'),
-(2, 2, 3, '2026-12-19', '10:00:00', 'Blurry vision and eye strain after working on computer screens.', 'Mild Myopia & Digital Eye Strain', '1. Artificial Tears Eye Drops - 2 drops 3 times daily.\n2. Blue-light filter glasses recommended.', 'approved', 'patient'),
-(3, 3, 2, '2026-12-20', '11:00:00', 'Routine annual heart checkup and mild shortness of breath during exercise.', NULL, NULL, 'pending', 'patient'),
-(4, 4, 4, '2026-12-21', '12:15:00', 'Ear pain and ringing sound in the right ear for 3 days.', NULL, NULL, 'pending', 'patient'),
-(5, 5, 1, '2026-12-22', '10:40:00', 'Teeth cleaning and routine dental checkup.', NULL, NULL, 'approved', 'doctor'),
-(6, 1, 2, '2026-12-18', '10:30:00', 'Blood pressure checkup.', NULL, NULL, 'reject', 'patient');
+INSERT INTO `clinic_appointments` (`id`, `patient_id`, `doctor_id`, `appointment_date`, `appointment_time`, `description`, `status`, `created_by`) VALUES
+(1, 1, 1, '2026-12-19', '09:20:00', 'Severe toothache in lower left molar and sensitivity to cold drinks.', 'approved', 'patient'),
+(2, 2, 3, '2026-12-19', '10:00:00', 'Blurry vision and eye strain after working on computer screens.', 'approved', 'patient'),
+(3, 3, 2, '2026-12-20', '11:00:00', 'Routine annual heart checkup and mild shortness of breath during exercise.', 'pending', 'patient'),
+(4, 4, 4, '2026-12-21', '12:15:00', 'Ear pain and ringing sound in the right ear for 3 days.', 'pending', 'patient'),
+(5, 5, 1, '2026-12-22', '10:40:00', 'Teeth cleaning and routine dental checkup.', 'approved', 'doctor'),
+(6, 1, 2, '2026-12-18', '10:30:00', 'Blood pressure checkup.', 'reject', 'patient');
 
+-- 9. Table for visits (زيارة واحدة لكل موعد: التشخيص والوصفة)
+CREATE TABLE `visits` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `appointment_id` int(11) NOT NULL,
+  `diagnosis` text DEFAULT NULL,
+  `prescription` text DEFAULT NULL,
+  `visit_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_visit_appointment` (`appointment_id`),
+  CONSTRAINT `fk_visit_appointment` FOREIGN KEY (`appointment_id`) REFERENCES `clinic_appointments` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `visits` (`appointment_id`, `diagnosis`, `prescription`, `visit_date`) VALUES
+(1, 'Acute Pulpitis - Lower Left First Molar', '1. Amoxicillin 500mg - 1 capsule every 8 hours for 5 days.\n2. Ibuprofen 400mg - 1 tablet after meals when needed for pain.\n3. Follow-up visit for root canal treatment.', '2026-12-19'),
+(2, 'Mild Myopia & Digital Eye Strain', '1. Artificial Tears Eye Drops - 2 drops 3 times daily.\n2. Blue-light filter glasses recommended.', '2026-12-19');
+
+SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;

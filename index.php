@@ -183,18 +183,18 @@ $services    = fetch_all_services($conn, 'All');
                       <div class="row">
                         <div class="col-md-6 mb-3">
                           <label class="form-label">Full Name</label>
-                          <input type="text" name="full_name" class="form-control" required>
+                          <input type="text" name="full_name" value="ahmed" class="form-control" required>
                         </div>
                         <div class="col-md-6 mb-3">
                           <label class="form-label">Phone</label>
-                          <input type="number" name="phone" class="form-control" required>
+                          <input type="number" name="phone" value="120" class="form-control" required>
                         </div>
                       </div>
 
                       <div class="row">
                         <div class="col-md-6 mb-3">
                           <label class="form-label">Age</label>
-                          <input type="number" name="age" class="form-control" required>
+                          <input type="number" name="age" value="25" class="form-control" required>
                         </div>
                         <div class="col-md-6 mb-3">
                           <label class="form-label">Gender</label>
@@ -208,7 +208,7 @@ $services    = fetch_all_services($conn, 'All');
 
                       <div class="mb-3">
                         <label class="form-label">Your Problem</label>
-                        <textarea name="description" class="form-control" rows="2" required></textarea>
+                        <textarea name="description" class="form-control" rows="2" required>heart</textarea>
                       </div>
 
                       <button type="submit" name="confirm_booking" class="btn btn-primary w-100 btn-lg">Confirm Booking</button>

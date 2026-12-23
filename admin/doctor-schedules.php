@@ -18,7 +18,8 @@ include("includes/header.php");
                     <?php
                     if (isset($_POST['save_schedule'])) {
                         $msg = add_doctor_schedule($conn, $_POST);
-                        echo '<div class="alert alert-success text-center">' . $msg . '</div>';
+                        $alert = (strpos($msg, 'Error') !== false) ? 'alert-danger' : 'alert-success';
+                        echo '<div class="alert ' . $alert . ' text-center">' . $msg . '</div>';
                     }
                     $doctors = fetch_all_doctors($conn);
                     ?>
@@ -29,7 +30,7 @@ include("includes/header.php");
                         <div class="card-body">
                             <form method="post" action="">
                                 <div class="row">
-                                    <div class="col-md-4 mb-3">
+                                    <div class="col-md-3 mb-3">
                                         <label class="form-label">Select Doctor</label>
                                         <select name="doctor_id" class="form-select" required>
                                             <option value="">Choose Doctor...</option>
@@ -63,8 +64,8 @@ include("includes/header.php");
                                         <input type="time" name="end_time" class="form-control" required>
                                     </div>
                                     <div class="col-md-2 mb-3">
-                                        <label class="form-label">Min</label>
-                                        <input type="time" name="min" class="form-control" required>
+                                        <label class="form-label">Duration (Min)</label>
+                                        <input type="number" name="slot_duration" min="5" max="120" value="20" class="form-control" required>
                                     </div>
                                 </div>
                                 <button type="submit" name="save_schedule" class="btn btn-primary">Save Schedule</button>

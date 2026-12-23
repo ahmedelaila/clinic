@@ -4,6 +4,7 @@ require_once('sql_connect.php');
 require_once('function.php');
 
 $error_msg = "";
+
 if (isset($_POST['login'])) {
     $login_res = unified_login($conn, $_POST['login_id'], $_POST['password']);
     if ($login_res['bool'] == true) {
